@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DB-IDS · Demo Login</title>
+  <style>
+    :root{--bg:#0f172a;--card:#1e293b;--accent:#38bdf8;--text:#e2e8f0;--muted:#94a3b8;}
+    *{box-sizing:border-box;font-family:system-ui,Segoe UI,Roboto,sans-serif;}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);}
+    .card{background:var(--card);padding:34px 30px;border-radius:14px;width:340px;
+          box-shadow:0 18px 40px rgba(0,0,0,.4);border:1px solid #334155;}
+    h1{margin:0 0 4px;font-size:20px;}
+    p.sub{margin:0 0 22px;color:var(--muted);font-size:13px;}
+    label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px;}
+    input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #334155;
+          background:#0f172a;color:var(--text);font-size:14px;}
+    button{width:100%;margin-top:20px;padding:11px;border:0;border-radius:8px;
+           background:var(--accent);color:#06283d;font-weight:600;font-size:14px;cursor:pointer;}
+    .nav{margin-top:16px;text-align:center;font-size:12px;}
+    a{color:var(--accent);text-decoration:none;}
+    .hint{margin-top:18px;font-size:11px;color:var(--muted);line-height:1.5;border-top:1px solid #334155;padding-top:12px;}
+    code{color:#fca5a5;}
+  </style>
+</head>
+<body>
+  <form class="card" method="post" action="/login">
+    <h1>Secure Portal</h1>
+    <p class="sub">Protected by DB-IDS</p>
+    <label>Username</label>
+    <input name="username" autocomplete="off" placeholder="admin">
+    <label>Password</label>
+    <input name="password" type="text" autocomplete="off" placeholder="••••••••">
+    <button type="submit">Sign in</button>
+    <div class="nav"><a href="/dashboard">→ View IDS dashboard</a></div>
+    <div class="hint">
+      Try a clean login (<code>alice</code> / <code>wonderland</code>) and then an
+      injection like <code>admin' OR '1'='1</code> to watch the database detect it.
+    </div>
+  </form>
+</body>
+</html>

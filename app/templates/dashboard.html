@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DB-IDS · Dashboard</title>
+  <style>
+    :root{--bg:#0f172a;--card:#1e293b;--line:#334155;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;}
+    *{box-sizing:border-box;font-family:system-ui,Segoe UI,Roboto,sans-serif;}
+    body{margin:0;background:var(--bg);color:var(--text);padding:26px;}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+    h1{font-size:22px;margin:0;}
+    h2{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:26px 0 10px;}
+    a.btn{color:#06283d;background:var(--accent);padding:8px 14px;border-radius:8px;
+          text-decoration:none;font-weight:600;font-size:13px;}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+    .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;}
+    .kpi .n{font-size:30px;font-weight:700;}
+    .kpi .l{font-size:12px;color:var(--muted);margin-top:4px;}
+    table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;}
+    th,td{padding:10px 12px;text-align:left;font-size:13px;border-bottom:1px solid var(--line);}
+    th{color:var(--muted);font-weight:600;background:#172033;}
+    tr:last-child td{border-bottom:0;}
+    code{color:#fca5a5;font-size:12px;}
+    .sev{padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;}
+    .critical{background:#7f1d1d;color:#fecaca;} .high{background:#9a3412;color:#fed7aa;}
+    .medium{background:#854d0e;color:#fde68a;} .low{background:#334155;color:#cbd5e1;}
+    .yes{color:#fca5a5;font-weight:600;} .no{color:#86efac;}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+    .empty{color:var(--muted);font-size:13px;padding:12px;}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛡️ DB-IDS Dashboard</h1>
+    <a class="btn" href="/login">Open demo login →</a>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n">{{ kpi.total_requests }}</div><div class="l">Total requests</div></div>
+    <div class="kpi"><div class="n">{{ kpi.total_attacks }}</div><div class="l">Attacks detected</div></div>
+    <div class="kpi"><div class="n">{{ kpi.unique_attackers }}</div><div class="l">Unique attackers</div></div>
+    <div class="kpi"><div class="n">{{ kpi.active_blocks }}</div><div class="l">Active blocks</div></div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h2>Attacks by category</h2>
+      <table>
+        <tr><th>Type</th><th>Severity</th><th>Count</th></tr>
+        {% for r in summary %}
+        <tr><td>{{ r.type_name }}</td>
+            <td><span class="sev {{ r.severity }}">{{ r.severity|upper }}</span></td>
+            <td>{{ r.total_attacks }}</td></tr>
+        {% else %}<tr><td colspan="3" class="empty">No attacks recorded yet.</td></tr>{% endfor %}
+      </table>
+    </div>
+    <div>
+      <h2>Top attackers</h2>
+      <table>
+        <tr><th>IP address</th><th>Attacks</th><th>Blocked?</th></tr>
+        {% for r in attackers %}
+        <tr><td>{{ r.ip_address }}</td><td>{{ r.total_attacks }}</td>
+            <td>{% if r.currently_blocked %}<span class="yes">BLOCKED</span>{% else %}<span class="no">no</span>{% endif %}</td></tr>
+        {% else %}<tr><td colspan="3" class="empty">No attackers yet.</td></tr>{% endfor %}
+      </table>
+    </div>
+  </div>
+
+  <h2>Active blocks</h2>
+  <table>
+    <tr><th>IP</th><th>Reason</th><th>Blocked at</th><th>Expires</th></tr>
+    {% for r in blocks %}
+    <tr><td>{{ r.ip_address }}</td><td>{{ r.reason }}</td><td>{{ r.blocked_at }}</td><td>{{ r.expires_at }}</td></tr>
+    {% else %}<tr><td colspan="4" class="empty">No IPs currently blocked.</td></tr>{% endfor %}
+  </table>
+
+  <h2>Recent detections</h2>
+  <table>
+    <tr><th>Time</th><th>IP</th><th>Type</th><th>Severity</th><th>Offending input</th></tr>
+    {% for r in recent %}
+    <tr><td>{{ r.detected_at }}</td><td>{{ r.ip_address }}</td><td>{{ r.type_name }}</td>
+        <td><span class="sev {{ r.severity }}">{{ r.severity|upper }}</span></td>
+        <td><code>{{ r.raw_input }}</code></td></tr>
+    {% else %}<tr><td colspan="5" class="empty">No detections yet — try an injection on the login page.</td></tr>{% endfor %}
+  </table>
+</body>
+</html>

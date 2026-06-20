@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DB-IDS · Result</title>
+  <style>
+    :root{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;}
+    *{box-sizing:border-box;font-family:system-ui,Segoe UI,Roboto,sans-serif;}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);}
+    .card{background:var(--card);padding:34px;border-radius:14px;width:380px;text-align:center;
+          border:1px solid #334155;box-shadow:0 18px 40px rgba(0,0,0,.4);}
+    .badge{font-size:42px;margin-bottom:10px;}
+    h1{margin:0 0 8px;font-size:20px;}
+    p{color:var(--muted);font-size:14px;line-height:1.55;margin:6px 0;}
+    .tag{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;}
+    .a{background:#7f1d1d;color:#fecaca;} .b{background:#78350f;color:#fde68a;}
+    .s{background:#14532d;color:#bbf7d0;} .f{background:#334155;color:#cbd5e1;}
+    a{display:inline-block;margin-top:22px;color:#38bdf8;text-decoration:none;font-size:13px;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    {% if state == 'attack' %}
+      <div class="badge">🛑</div>
+      <h1>Injection Detected &amp; Blocked</h1>
+      <p>The database flagged your input as malicious. The query was <b>not executed</b>.</p>
+      <span class="tag a">{{ attack_type }} · {{ severity|upper }}</span>
+    {% elif state == 'blocked' %}
+      <div class="badge">⛔</div>
+      <h1>Access Denied</h1>
+      <p>IP <b>{{ ip }}</b> is temporarily blocked after repeated attack attempts.</p>
+      <span class="tag b">RATE-LIMIT / AUTO-BLOCK</span>
+    {% elif state == 'success' %}
+      <div class="badge">✅</div>
+      <h1>Welcome, {{ username }}</h1>
+      <p>Authenticated successfully via a parameterised query.</p>
+      <span class="tag s">CLEAN INPUT</span>
+    {% else %}
+      <div class="badge">🔒</div>
+      <h1>Login Failed</h1>
+      <p>Input was clean, but the credentials did not match.</p>
+      <span class="tag f">INVALID CREDENTIALS</span>
+    {% endif %}
+    <br><a href="/login">← Back to login</a> &nbsp;·&nbsp; <a href="/dashboard">Dashboard →</a>
+  </div>
+</body>
+</html>
